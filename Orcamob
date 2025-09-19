@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Orçamentos Retrô Móbile – Web App</title>
+<style>
+:root{--bg:#0b1020;--card:#10183a;--line:#1e2746;--text:#e7ecff;--muted:#9fb0ff;--acc:#4f46e5}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;background:#0f1630;border-bottom:1px solid var(--line);padding:14px 18px}
+h1{margin:0;font-size:18px}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.card h2{margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.card .content{padding:12px 14px}
+label{display:block;font-size:12px;color:#b7c2ff;margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #2a386b;background:#0f1630;color:var(--text)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2a386b;background:#18214a;color:var(--text);cursor:pointer}
+.btn.primary{background:var(--acc)}
+.pill{background:#17224d;border:1px solid #2a386b;border-radius:999px;padding:3px 8px;font-size:11px;color:#dbe2ff}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:12px;vertical-align:top}
+th{color:#b7c2ff}
+footer{padding:10px 14px;color:#9fb0ff}
+.small{font-size:12px;color:#9fb0ff}
+.warn{color:#ffd166}.success{color:#7cf29c}
+</style>
+</head>
+<body>
+<header><h1>Orçamentos Retrô Móbile – Web App</h1></header>
+<main>
+  <section class="card">
+    <h2>Configurações</h2>
+    <div class="content">
+      <div class="row3">
+        <div><label>Espessura MDF (mm)</label><input id="esp" type="number" value="15"></div>
+        <div><label>Desconto de gola (mm)</label><input id="gola" type="number" value="35"></div>
+        <div><label>Folga portas (mm)</label><input id="folgaPorta" type="number" value="2"></div>
+      </div>
+      <div class="row3">
+        <div><label>Área por chapa (m²)</label><input id="areaChapa" type="number" step="0.01" value="5.06"></div>
+        <div><label>Arred. chapas</label>
+          <select id="roundChapa"><option value="0.5" selected>0,5</option><option value="1">1,0</option></select>
+        </div>
+        <div><label>Kerf de segurança (%)</label><input id="kerf" type="number" value="2"></div>
+      </div>
+      <div class="row3">
+        <div><label>Material externo (visível)</label><input id="matExt" value="Prata Essencial 15"></div>
+        <div><label>Material interno</label><input id="matInt" value="Branco TX 15"></div>
+        <div><label>Fita padrão</label><input id="fitaPadrao" value="0.4"></div>
+      </div>
+      <h3 class="small">Preços</h3>
+      <div class="row3">
+        <div><label>Chapa Prata (R$)</label><input id="pChapaPrata" type="number" step="0.01" value="440"></div>
+        <div><label>Chapa Branco (R$)</label><input id="pChapaBranco" type="number" step="0.01" value="230"></div>
+        <div><label>Fita (R$/m)</label><input id="pFita" type="number" step="0.01" value="3.87"></div>
+      </div>
+      <div class="row3">
+        <div><label>Gola (R$/barra 3 m)</label><input id="pGola" type="number" step="0.01" value="80"></div>
+        <div><label>Dobradiça (R$/un)</label><input id="pDob" type="number" step="0.01" value="5"></div>
+        <div><label>Corrediça (R$/par)</label><input id="pCor" type="number" step="0.01" value="30"></div>
+      </div>
+      <div class="row">
+        <div><label>Corte (R$/ato)</label><input id="pCorte" type="number" step="0.01" value="4.97"></div>
+        <div><label>Acessórios diversos (R$/módulo)</label><input id="pAcc" type="number" step="0.01" value="20"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Adicionar Módulo</h2>
+    <div class="content">
+      <label>Tipo</label>
+      <select id="tipo">
+        <option value="vertical">Armário vertical (gavetas internas)</option>
+        <option value="suspenso">Armário suspenso (3 portas iguais)</option>
+      </select>
+      <div class="row3">
+        <div><label>Largura (mm)</label><input id="L" type="number" value="700"></div>
+        <div><label>Altura (mm)</label><input id="A" type="number" value="2400"></div>
+        <div><label>Profundidade (mm)</label><input id="P" type="number" value="350"></div>
+      </div>
+      <div id="boxVertical">
+        <div class="row3">
+          <div><label>Rodapé/base (mm)</label><input id="rodape" type="number" value="120"></div>
+          <div><label>Altura gaveteiro (mm)</label><input id="hGav" type="number" value="800"></div>
+          <div><label>Prof. caixa gaveta (mm)</label><input id="pGav" type="number" value="300"></div>
+        </div>
+        <div class="row3">
+          <div><label>Qtd gavetas</label><input id="qGav" type="number" value="4"></div>
+          <div><label>Prateleiras acima</label><input id="qPrat" type="number" value="3"></div>
+          <div><label>Fundo</label><select id="fundoV"><option value="sim" selected>Sim</option><option value="nao">Não</option></select></div>
+        </div>
+        <div class="row3">
+          <div><label>Portas (2 iguais)</label><input id="qPortV" type="number" value="2"></div>
+          <div><label>Frentes de gaveta?</label><select id="frGav"><option value="nao" selected>Não (internas)</option><option value="sim">Sim</option></select></div>
+          <div></div>
+        </div>
+      </div>
+      <div id="boxSuspenso" style="display:none">
+        <div class="row3">
+          <div><label>Portas (3 iguais)</label><input id="qPortS" type="number" value="3"></div>
+          <div><label>Prateleiras (vão 1 porta)</label><input id="qPratS" type="number" value="1"></div>
+          <div><label>Fundo</label><select id="fundoS"><option value="sim" selected>Sim</option><option value="nao">Não</option></select></div>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="addModulo()">➕ Adicionar módulo</button>
+        <button class="btn" onclick="limpar()">🧹 Limpar</button>
+        <button class="btn" onclick="baixarJSON()">💾 Exportar projeto (.json)</button>
+        <input type="file" id="jsonFile" style="display:none" accept="application/json" onchange="carregarJSON(event)">
+        <button class="btn" onclick="document.getElementById('jsonFile').click()">📂 Carregar projeto</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="grid-column: 1 / -1;">
+    <h2>Módulos</h2>
+    <div class="content">
+      <div id="lista" class="small">Nenhum módulo.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" onclick="exportCorteCloud()">⬇️ CorteCloud (CSV 11 colunas)</button>
+        <button class="btn" onclick="exportResumo()">⬇️ Resumo de insumos (CSV)</button>
+        <button class="btn" onclick="exportFinanceiro()">⬇️ Financeiro (CSV)</button>
+        <span id="valOut" class="small"></span>
+      </div>
+    </div>
+    <footer>Validações automáticas: laterais entre base e topo; prateleiras/travessas descontam fundo; portas com folgas; peças com &lt; 70 mm sinalizadas; chapas por material com arredondamento em 0,5 e kerf (%); gavetas internas sem frente.</footer>
+  </section>
+</main>
+
+<script>
+const S = { mods: [] };
+function val(id){ return document.getElementById(id).value; }
+function num(id){ return Number(val(id) || 0); }
+function fitaNome(mat){
+  const pad = val('fitaPadrao') || '0.4';
+  if((mat||'').toLowerCase().includes('prata')) return `Prata ${pad}`;
+  return `Branco ${pad}`;
+}
+function addRow(arr, row){ arr.push(row); }
+function addModulo(){
+  const tipo = val('tipo');
+  const m = { tipo, L:num('L'), A:num('A'), P:num('P'), esp:num('esp'), gola:num('gola'), folga:num('folgaPorta'), matExt:val('matExt'), matInt:val('matInt') };
+  if(tipo==='vertical'){
+    Object.assign(m, { rodape:num('rodape'), hGav:num('hGav'), pGav:num('pGav'), qGav:num('qGav'), qPrat:num('qPrat'), fundo: val('fundoV')==='sim', qPort:num('qPortV')||2, frGav: val('frGav')==='sim' });
+  } else {
+    Object.assign(m, { fundo: val('fundoS')==='sim', qPort:num('qPortS')||3, qPratS:num('qPratS')||1 });
+  }
+  S.mods.push(m); render();
+}
+function limpar(){ S.mods = []; render(); }
+function render(){
+  const el = document.getElementById('lista');
+  if(S.mods.length===0){ el.textContent = 'Nenhum módulo.'; return; }
+  let html = '<table><thead><tr><th>#</th><th>Tipo</th><th>L×A×P</th><th>Detalhes</th></tr></thead><tbody>';
+  S.mods.forEach((m,i)=>{
+    const det = (m.tipo==='vertical')
+      ? `Rodapé ${m.rodape} • Gaveteiro ${m.hGav} (${m.qGav} gav., prof ${m.pGav}) • Prat ${m.qPrat} • Portas ${m.qPort} • Fundo ${m.fundo?'sim':'não'}`
+      : `Portas ${m.qPort} (terços) • Prat ${m.qPratS} • Fundo ${m.fundo?'sim':'não'}`;
+    html += `<tr><td>${i+1}</td><td><span class="pill">${m.tipo}</span></td><td>${m.L}×${m.A}×${m.P}</td><td class="small">${det}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+function gerarPecasDoModulo(m, idx){
+  const esp=m.esp, L=m.L, A=m.A, P=m.P, gola=m.gola, folga=m.folga, ext=m.matExt, inte=m.matInt;
+  const pecas=[];
+  if(m.tipo==='vertical'){
+    const rod=m.rodape, altCorpo=A-rod, altLaterais=altCorpo-2*esp;
+    addRow(pecas,[2,P,altLaterais,'Lateral',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,P,'Base',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,P,'Topo',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,rod,'Base - travessa frontal',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,rod,'Base - travessa traseira',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[2,P,rod,'Base - travessa lateral',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    if(m.fundo){ const fL=L-2*esp, fA=altCorpo-2*esp; addRow(pecas,[1,fL,fA,'Fundo','','','','',inte,`M${idx+1}`,'']); }
+    const intP = m.fundo ? (P-esp) : P;
+    addRow(pecas,[1,L-2*esp,intP,'Divisória horizontal (travessa)',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']);
+    for(let i=0;i<m.qPrat;i++){ addRow(pecas,[1,L-2*esp-2,intP,'Prateleira',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']); }
+    const gapTotal = folga*3+2; const largUtil=L-gapTotal; const portaL=Math.floor(largUtil/2); const portaA=(altCorpo-2*esp)-gola;
+    addRow(pecas,[2,portaL,portaA,'Porta',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    const alturas = Array.from({length:m.qGav},(_,i)=>i<m.qGav-1?174:173);
+    const vaoIntL=L-2*esp, largCx=vaoIntL-27, profCx=m.pGav, traseiraL=largCx-2*esp, fundoG=profCx-2*esp;
+    alturas.forEach(h=>{
+      addRow(pecas,[2,profCx,h,'Lateral gaveta',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']);
+      addRow(pecas,[1,traseiraL,h,'Traseira gaveta',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']);
+      addRow(pecas,[1,traseiraL,h,'Contra-frente gaveta',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']);
+      addRow(pecas,[1,traseiraL,fundoG,'Fundo gaveta','','','','',inte,`M${idx+1}`,'']);
+    });
+  }
+  if(m.tipo==='suspenso'){
+    const altLaterais=A-2*esp;
+    addRow(pecas,[2,P,altLaterais,'Lateral',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,P,'Base',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    addRow(pecas,[1,L,P,'Topo',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']);
+    if(m.fundo){ const fL=L-2*esp, fA=A-2*esp; addRow(pecas,[1,fL,fA,'Fundo','','','','',inte,`M${idx+1}`,'']); }
+    const intP = m.fundo ? (P-esp) : P;
+    addRow(pecas,[1,intP,A-2*esp,'Divisória vertical',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']);
+    const largUtil=L-(num('folgaPorta')*4); const base=Math.floor(largUtil/3); const rem=largUtil-2*base; const portaA=(A-2*esp)-gola;
+    [base,base,rem].forEach(w=> addRow(pecas,[1,w,portaA,'Porta',fitaNome(ext),fitaNome(ext),fitaNome(ext),fitaNome(ext),ext,`M${idx+1}`,'']) );
+    for(let i=0;i<(m.qPratS||0);i++){ const vao1=Math.round(largUtil/3); addRow(pecas,[1,vao1-2,intP,'Prateleira',fitaNome(inte),fitaNome(inte),fitaNome(inte),fitaNome(inte),inte,`M${idx+1}`,'']); }
+  }
+  return pecas;
+}
+function gerarTodasPecas(){ const pcs=[]; S.mods.forEach((m,i)=> gerarPecasDoModulo(m,i).forEach(r=>pcs.push(r))); return pcs; }
+function validarPecas(pcs){
+  const problemas=[]; pcs.forEach((r,idx)=>{ const [q,comp,larg]=r; if(comp<70||larg<70) problemas.push({linha:idx+1,msg:`Peça <70 mm (${comp}×${larg})`}); }); return problemas;
+}
+function csvDownload(nome, rows, header){
+  const sep=";"; let csv=header?header.join(sep)+"\n":"";
+  csv+=rows.map(r=>r.map(v=>String(v??"")).join(sep)).join("\n");
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; a.click();
+}
+function exportCorteCloud(){
+  const pcs=gerarTodasPecas(); const probs=validarPecas(pcs);
+  document.getElementById('valOut').textContent = probs.length?`⚠️ ${probs.length} peça(s) < 70 mm`:'✔️ Sem peças < 70 mm';
+  const header=["Quantidade","Comprimento","Largura","Função","Fita C1","Fita C2","Fita L1","Fita L2","Material","Complemento","Ignorar veio"];
+  csvDownload("CorteCloud.csv", pcs, header);
+}
+function exportResumo(){
+  const esp=num('esp'), areaChapa=Number(val('areaChapa')||5.06), roundStep=Number(val('roundChapa')||0.5), kerf=Number(val('kerf')||0)/100;
+  const pcs=gerarTodasPecas(); let area={prata:0,branco:0}, fita={prata:0,branco:0}, gola=0, hinges=0, slides=0;
+  pcs.forEach(r=>{
+    const [q,comp,larg,func,fc1,fc2,fl1,fl2,mat]=r; const a=(q*comp*larg)/1e6; const per=2*(comp+larg)/1000; const fit=(fc1||fc2||fl1||fl2)?q*per:0;
+    const isPrata=(mat||'').toLowerCase().includes('prata'); if(isPrata){area.prata+=a;fita.prata+=fit;} else {area.branco+=a;fita.branco+=fit;}
+    if((func||'').toLowerCase()==='porta'){ gola+=(q*comp)/1000; const h=larg; hinges+=(h>1800?4:(h>1200?3:2))*q; }
+    if((func||'').toLowerCase().includes('lateral gaveta')) slides += q/2;
+  });
+  area.prata*=(1+kerf); area.branco*=(1+kerf);
+  const chapas=a=>{const n=a/areaChapa; const steps=Math.ceil(n/roundStep); return steps*roundStep;}
+  const rows=[
+    ['Área MDF Prata (m²)', area.prata.toFixed(3)],
+    ['Área MDF Branco (m²)', area.branco.toFixed(3)],
+    ['Chapas MDF Prata (cobradas)', chapas(area.prata)],
+    ['Chapas MDF Branco (cobradas)', chapas(area.branco)],
+    ['Fita Prata (m)', fita.prata.toFixed(2)],
+    ['Fita Branco (m)', fita.branco.toFixed(2)],
+    ['Perfil gola total (m)', gola.toFixed(3)],
+    ['Barras de gola (3 m)', Math.ceil(gola/3)],
+    ['Dobradiças (un)', hinges],
+    ['Corrediças (pares)', Math.round(slides)],
+  ];
+  csvDownload("Resumo_Insumos.csv", rows, ['Item','Quantidade']);
+}
+function exportFinanceiro(){
+  const pcs=gerarTodasPecas(); const atos=pcs.reduce((s,r)=> s + Number(r[0]||1), 0);
+  const areaChapa=Number(val('areaChapa')||5.06), kerf=Number(val('kerf')||0)/100, roundStep=Number(val('roundChapa')||0.5);
+  let area={prata:0,branco:0}, fita={prata:0,branco:0}, gola=0, hinges=0, slides=0, mods=S.mods.length;
+  pcs.forEach(r=>{
+    const [q,comp,larg,func,fc1,fc2,fl1,fl2,mat]=r; const a=(q*comp*larg)/1e6; const per=2*(comp+larg)/1000; const fit=(fc1||fc2||fl1||fl2)?q*per:0;
+    const isPrata=(mat||'').toLowerCase().includes('prata'); if(isPrata){area.prata+=a;fita.prata+=fit;} else {area.branco+=a;fita.branco+=fit;}
+    if((func||'').toLowerCase()==='porta'){ gola+=(q*comp)/1000; const h=larg; hinges+=(h>1800?4:(h>1200?3:2))*q; }
+    if((func||'').toLowerCase().includes('lateral gaveta')) slides += q/2;
+  });
+  area.prata*=(1+kerf); area.branco*=(1+kerf);
+  const chapas=a=>{const n=a/areaChapa; const steps=Math.ceil(n/roundStep); return steps*roundStep;}
+  const chPrata=chapas(area.prata), chBranco=chapas(area.branco);
+  const barrasGola=Math.ceil(gola/3);
+  const pPrata=Number(val('pChapaPrata')), pBranco=Number(val('pChapaBranco')), pFita=Number(val('pFita'));
+  const pGola=Number(val('pGola')), pDob=Number(val('pDob')), pCor=Number(val('pCor')), pCorte=Number(val('pCorte')), pAcc=Number(val('pAcc'));
+  const custo={
+    prata: chPrata*pPrata, branco: chBranco*pBranco, fita: (fita.prata+fita.branco)*pFita, gola: barrasGola*pGola,
+    dob: hinges*pDob, cor: slides*pCor, acc: mods*pAcc, corte: atos*pCorte
+  };
+  const total = Object.values(custo).reduce((s,n)=>s+n,0);
+  const rows=[
+    ['MDF Prata (chapas)', chPrata, pPrata, (custo.prata).toFixed(2) ],
+    ['MDF Branco (chapas)', chBranco, pBranco, (custo.branco).toFixed(2) ],
+    ['Fita (m)', (fita.prata+fita.branco).toFixed(2), pFita, (custo.fita).toFixed(2) ],
+    ['Perfil gola (barras)', barrasGola, pGola, (custo.gola).toFixed(2) ],
+    ['Dobradiças (un)', hinges, pDob, (custo.dob).toFixed(2) ],
+    ['Corrediças (pares)', Math.round(slides), pCor, (custo.cor).toFixed(2) ],
+    ['Acessórios diversos (módulos)', mods, pAcc, (custo.acc).toFixed(2) ],
+    ['Cortes (atos)', atos, pCorte, (custo.corte).toFixed(2) ],
+    ['TOTAL','','', total.toFixed(2) ]
+  ];
+  csvDownload("Financeiro.csv", rows, ['Item','Qtd/Medida','Preço Unitário (R$)','Custo (R$)']);
+}
+document.getElementById('tipo').addEventListener('change', (e)=>{
+  const v=e.target.value;
+  document.getElementById('boxVertical').style.display = (v==='vertical')?'block':'none';
+  document.getElementById('boxSuspenso').style.display = (v==='suspenso')?'block':'none';
+});
+function baixarJSON(){
+  const cfg={ esp:num('esp'), gola:num('gola'), folga:num('folgaPorta'), areaChapa:Number(val('areaChapa')), roundChapa:Number(val('roundChapa')), kerf:Number(val('kerf')), matExt:val('matExt'), matInt:val('matInt'), fitaPadrao:val('fitaPadrao'), pChapaPrata:Number(val('pChapaPrata')), pChapaBranco:Number(val('pChapaBranco')), pFita:Number(val('pFita')), pGola:Number(val('pGola')), pDob:Number(val('pDob')), pCor:Number(val('pCor')), pCorte:Number(val('pCorte')), pAcc:Number(val('pAcc')) };
+  const data=JSON.stringify({config: cfg, mods: S.mods}, null, 2);
+  const blob=new Blob([data],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Projeto_RetroMobile.json'; a.click();
+}
+function carregarJSON(ev){
+  const file=ev.target.files[0]; if(!file) return;
+  const reader=new FileReader(); reader.onload=()=>{ try{ const obj=JSON.parse(reader.result); if(obj.config) for(const k in obj.config){ const el=document.getElementById(k); if(el) el.value=obj.config[k]; } S.mods=obj.mods||[]; render(); }catch(e){ alert('Arquivo inválido.'); } }; reader.readAsText(file);
+}
+</script>
+</body>
+</html>
